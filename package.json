@@ -6,9 +6,9 @@
   "description": "An AI-assisted, user-controlled digital task companion for blind and low-vision users.",
   "engines": { "node": ">=20.0.0" },
   "scripts": {
-    "start": "node server/index.mjs",
-    "dev": "node --watch server/index.mjs",
+    "start": "node app.js",
+    "dev": "node --watch app.js",
     "test": "node --test",
-    "check": "node --check server/index.mjs && node --check public/assets/app.js && node --check extension/popup.js"
+    "check": "node --check app.js && node --check server/index.mjs && node --check public/assets/app.js && node --check extension/popup.js"
   }
 }
