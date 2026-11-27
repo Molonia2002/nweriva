@@ -1,0 +1,12 @@
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from '../server/index.mjs';
+let server,base;
+before(async()=>{delete process.env.AI_API_KEY; delete process.env.EXTENSION_ID; server=createServer(); await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve)); base=`http://127.0.0.1:${server.address().port}`;});
+after(async()=>new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve())));
+test('health route reports service state',async()=>{const r=await fetch(base+'/api/health'); const d=await r.json(); assert.equal(r.status,200); assert.equal(d.service,'nweriva'); assert.equal(d.aiConfigured,false);});
+test('home page has content and security headers',async()=>{const r=await fetch(base); const h=await r.text(); assert.equal(r.status,200); assert.match(h,/Nweriva/i); assert.equal(r.headers.get('x-frame-options'),'DENY'); assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);});
+test('assistant rejects empty messages',async()=>{const r=await fetch(base+'/api/assistant/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:' '})}); assert.equal(r.status,400);});
+test('assistant has a safe demo fallback',async()=>{const r=await fetch(base+'/api/assistant/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'What should I check before continuing?'})}); const d=await r.json(); assert.equal(r.status,200); assert.equal(d.mode,'demo'); assert.match(d.answer,/approval/i);});
+test('page understanding omits user-entered values and URL queries',async()=>{const r=await fetch(base+'/api/page/understand',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:{title:'Scholarship portal',url:'https://example.org/apply?token=secret#private',headings:[{level:1,text:'Application'}],controls:[{type:'text',label:'Name',value:'DO NOT INCLUDE'},{type:'email',label:''}]}})}); const d=await r.json(); assert.equal(r.status,200); assert.equal(d.mode,'demo'); assert.match(d.summary,/unlabeled/i); assert.doesNotMatch(d.summary,/DO NOT INCLUDE|token=secret|private/);});
+test('unsupported methods are rejected',async()=>{const r=await fetch(base+'/api/health',{method:'DELETE'}); assert.equal(r.status,405);});
