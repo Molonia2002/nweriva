@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Nweriva Page Guide",
+  "version": "0.1.0",
+  "description": "User-initiated page structure preview for the Nweriva accessibility companion.",
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "host_permissions": ["https://portal.suntechglobal.co.ke/*"],
+  "action": { "default_title": "Nweriva Page Guide", "default_popup": "popup.html" }
+}
