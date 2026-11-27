@@ -1,26 +1,28 @@
 # Deployment checklist — HostNali / portal.suntechglobal.co.ke
 
-This is a proposed deployment plan, not confirmation that the current HostNali plan supports this runtime. Confirm that the account supports Node.js 20+ and a persistent Node application process before cutover.
+HostNali currently documents Node.js applications through cPanel's Setup Node.js App (CloudLinux/Passenger). This project includes a root `app.js` startup entry point. Confirm the feature is visible in the actual cPanel account and select a supported Node.js version 20+ before cutover.
 
 ## 1. Stage first
 
 - Use a staging hostname such as `nweriva-staging.suntechglobal.co.ke` or a HostNali preview URL.
 - Do not modify `portal.suntechglobal.co.ke` yet.
-- Confirm the Node.js application feature supports Node 20+ and can start `server/index.mjs`.
-- Upload the repository files to the app root, excluding local `.env` and development artifacts.
-- Configure the startup command as `npm start` or `node server/index.mjs`.
-- Use the port assigned by the hosting panel; the app listens on `0.0.0.0` by default.
+- In cPanel, open **Setup Node.js App** and create a staging application.
+- Select Node.js 20 or newer, the staging app root and the staging hostname.
+- Set the startup file to `app.js`.
+- Upload the repository files to the app root, excluding local `.env`, `.git` and development artifacts.
+- Run the install step if packages are added later. This first version has no runtime npm dependencies.
+- Restart the application from cPanel. Use the port provided by the hosting runtime; the application reads `process.env.PORT` and binds to `0.0.0.0`.
 
 ## 2. Environment variables
 
-Set these in the hosting control panel, never in GitHub:
+Set these in the cPanel Node.js application environment variables, never in GitHub:
 
 - `NODE_ENV=production`
 - `HOST=0.0.0.0`
-- `PORT` — the port assigned by the host
+- `PORT` — supplied by the host/runtime; do not invent a port if the panel assigns it
 - `AI_API_KEY` — optional, only after selecting an AI provider and budget
 - `AI_BASE_URL` and `AI_MODEL` — optional provider configuration
-- `EXTENSION_ID` — optional, after the extension ID is known
+- `EXTENSION_ID` — optional, after the browser extension ID is known
 
 Never put the real API key in frontend JavaScript or a public `.env` file.
 
